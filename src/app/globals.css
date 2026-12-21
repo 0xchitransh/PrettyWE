@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   PRETTYWE design tokens
+   Contrast (WCAG 2.2) checked against Soft Ivory unless noted:
+   espresso 11.6:1 · berry 8.4:1 · muted 5.2:1 · cherry 4.5:1 (bold ≥16px only)
+   white on berry 9.4:1 · white on cherry 5.1:1 · gold is decoration only (2.1:1)
+   ========================================================================== */
+
+@theme {
+  --color-ivory: #f8f1ea;
+  --color-ivory-deep: #f1e6db;
+  --color-pearl: #fdfaf6;
+  --color-blush: #e8bfc8;
+  --color-blush-soft: #f4dfe3;
+  --color-berry: #762d43;
+  --color-berry-deep: #5c2034;
+  --color-gold: #c8a66a;
+  --color-gold-soft: #ead9b8;
+  --color-cherry: #b64c55;
+  --color-espresso: #34302f;
+  --color-muted: #6b6360;
+  --color-line: #e3d3c6;
+  --color-sage: #a9b79e;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.18em;
+  --text-display: clamp(2.75rem, 1.7rem + 4.6vw, 5.75rem);
+  --text-display--line-height: 0.98;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --text-h1--line-height: 1.05;
+  --text-h2: clamp(1.9rem, 1.45rem + 1.8vw, 3rem);
+  --text-h2--line-height: 1.08;
+  --text-h3: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
+  --text-h3--line-height: 1.15;
+
+  --radius-card: 1.25rem;
+  --radius-soft: 0.75rem;
+  --radius-arch: 999px 999px 1.25rem 1.25rem;
+
+  --shadow-soft: 0 12px 32px -16px rgb(118 45 67 / 0.22);
+  --shadow-lift: 0 22px 48px -20px rgb(118 45 67 / 0.32);
+  --shadow-drawer: -24px 0 60px -30px rgb(52 48 47 / 0.35);
+
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-float: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --breakpoint-xs: 22.5rem;
+}
+
+:root {
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 520ms;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-toast: 70;
+  --z-flight: 80;
+  --header-height: 4rem;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-espresso);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[data-motion="full"] {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--color-berry);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-berry);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+
+  ::selection {
+    background: var(--color-blush);
+    color: var(--color-berry-deep);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: var(--text-eyebrow);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-berry);
+  }
+
+  .container-pw {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 82rem;
+    padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    background: var(--color-berry);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-soft);
+    transition: top var(--duration-fast) var(--ease-soft);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+/* ==========================================================================
+   Motion. Decorative animation only runs when <html data-motion="full">.
+   The inline script in layout.tsx sets it from the visitor's saved choice or
+   their system prefers-reduced-motion setting. Only transform/opacity animate.
+   ========================================================================== */
+
+@keyframes pw-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pw-letter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pw-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -6deg));
+  }
+  25% {
+    transform: translate3d(var(--dx1, 18px), var(--dy1, -22px), 0) rotate(var(--r1, 4deg));
+  }
+  50% {
+    transform: translate3d(var(--dx2, -10px), var(--dy2, -38px), 0) rotate(var(--r2, -3deg));
+  }
+  75% {
+    transform: translate3d(var(--dx3, -24px), var(--dy3, -14px), 0) rotate(var(--r3, 6deg));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -6deg));
+  }
+}
+
+@keyframes pw-flap-left {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes pw-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes pw-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes pw-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pw-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Logo entrance */
+html[data-motion="full"] .logo-letter {
+  display: inline-block;
+  animation: pw-letter var(--duration-slow) var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Hero copy entrance (short, never delays tapping: elements stay interactive) */
+html[data-motion="full"] .enter-up {
+  animation: pw-fade-up 700ms var(--ease-soft) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Section reveals use scroll-driven animation where supported. Where it is
+   not supported content is simply visible, so nothing waits on JavaScript. */
+@supports (animation-timeline: view()) {
+  html[data-motion="full"] .reveal {
+    animation: pw-fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 38%;
+  }
+}
+
+/* Butterflies */
+.butterfly {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-motion="full"] .butterfly {
+  animation: pw-drift var(--dur, 14s) var(--ease-float) infinite;
+  animation-delay: var(--delay, 0s);
+}
+.butterfly .wing-l,
+.butterfly .wing-r {
+  transform-box: fill-box;
+}
+.butterfly .wing-l {
+  transform-origin: right center;
+}
+.butterfly .wing-r {
+  transform-origin: left center;
+}
+html[data-motion="full"] .butterfly .wing-l,
+html[data-motion="full"] .butterfly .wing-r {
+  animation: pw-flap-left var(--flap, 1.6s) ease-in-out infinite;
+}
+.sparkle {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.7;
+}
+html[data-motion="full"] .sparkle {
+  opacity: 0;
+  animation: pw-twinkle var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+[data-paused="true"] .butterfly,
+[data-paused="true"] .butterfly .wing-l,
+[data-paused="true"] .butterfly .wing-r,
+[data-paused="true"] .sparkle {
+  animation-play-state: paused !important;
+}
+
+/* Marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+html[data-motion="full"] .marquee-track {
+  animation: pw-marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Wishlist heart */
+html[data-motion="full"] .heart-pop {
+  animation: pw-pop 420ms var(--ease-pop);
+}
+
+/* Skeleton */
+.skeleton {
+  background: var(--color-ivory-deep);
+  border-radius: var(--radius-soft);
+}
+html[data-motion="full"] .skeleton {
+  animation: pw-pulse 1.4s ease-in-out infinite;
+}
+
+/* Page transitions via React <ViewTransition> */
+::view-transition-old(.page) {
+  animation: 140ms var(--ease-soft) both reverse pw-fade-in;
+}
+::view-transition-new(.page) {
+  animation: 260ms var(--ease-soft) both pw-fade-up;
+}
+html[data-motion="reduced"]::view-transition-group(*),
+html[data-motion="reduced"]::view-transition-old(*),
+html[data-motion="reduced"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* Transitions are part of the motion budget too. */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* ==========================================================================
+   Sheets (native <dialog>) slide in with transform only.
+   ========================================================================== */
+html[data-sheet-open="true"] {
+  overflow: hidden;
+}
+
+dialog.sheet {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  width: min(26rem, 100vw);
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+  box-shadow: var(--shadow-drawer);
+  transition:
+    transform var(--duration-base) var(--ease-soft),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+dialog.sheet-right {
+  inset: 0 0 0 auto;
+  transform: translate3d(100%, 0, 0);
+}
+dialog.sheet-left {
+  inset: 0 auto 0 0;
+  transform: translate3d(-100%, 0, 0);
+}
+dialog.sheet-top {
+  inset: 0 0 auto 0;
+  width: 100vw;
+  height: auto;
+  max-height: 100dvh;
+  transform: translate3d(0, -100%, 0);
+}
+dialog.sheet[open] {
+  transform: none;
+}
+@starting-style {
+  dialog.sheet-right[open] {
+    transform: translate3d(100%, 0, 0);
+  }
+  dialog.sheet-left[open] {
+    transform: translate3d(-100%, 0, 0);
+  }
+  dialog.sheet-top[open] {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+dialog.sheet::backdrop {
+  background: rgb(52 48 47 / 0);
+  transition:
+    background-color var(--duration-base) var(--ease-soft),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(52 48 47 / 0.42);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgb(52 48 47 / 0);
+  }
+}

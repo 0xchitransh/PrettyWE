@@ -1,0 +1,15 @@
+# Calls the payment reconciliation job every 5 minutes.
+# Needed on hosts without frequent cron (for example Vercel Hobby, which only allows daily crons).
+# Set repository secrets: SITE_URL (https://your-domain) and CRON_SECRET (same value as the app).
+name: Reconcile payments
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call reconcile endpoint
+        run: |
+          curl --fail --silent --show-error -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/reconcile"

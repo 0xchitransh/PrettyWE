@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: prettywe
+          POSTGRES_PASSWORD: prettywe_local_only
+          POSTGRES_DB: prettywe_test
+        ports: ["55433:5432"]
+        options: --health-cmd "pg_isready -U prettywe" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://prettywe:prettywe_local_only@127.0.0.1:55433/prettywe_test
+      TEST_DATABASE_URL: postgresql://prettywe:prettywe_local_only@127.0.0.1:55433/prettywe_test
+      SHIPPING_FLAT_FEE_PAISE: "7900"
+      FREE_SHIPPING_THRESHOLD_PAISE: "99900"
+      SHIP_TO_ALL_PINCODES: "true"
+      CRON_SECRET: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx prisma migrate deploy && npm run db:seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
