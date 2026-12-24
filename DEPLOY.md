@@ -16,6 +16,11 @@ DATABASE_URL="postgresql://..." npm run db:seed          # demo products (option
 DATABASE_URL="postgresql://..." npm run db:remove-demo   # later: remove all demo products
 ```
 
+Create the owner login (the password comes from the environment, 12+ characters):
+```bash
+DATABASE_URL="postgresql://..." ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='...' npm run admin:create
+```
+Then sign in at `/account` and open `/admin`.
 Turn on your provider's automatic backups, and **test a restore once** before launch.
 
 ## 2. Environment variables
@@ -61,7 +66,10 @@ Schedule `curl -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/c
 3. Keep **automatic capture** on (the default). The code also captures authorised payments if it's off.
 4. Run the test checklist below, then switch to **live** keys and a live webhook.
 
-## 5. Test checklist (test mode, before going live)
+## 5. Preflight
+Run `npm run preflight -- --env .env.production` against your real settings. It checks the site URL, hosted database, live Razorpay keys (verified read-only with Razorpay), webhook secret, email, shipping, demo products, photos, GST/HSN, admin account and business details, and exits 1 while any blocker remains. It never writes data or creates payments.
+
+## 6. Test checklist (test mode, before going live)
 
 - [ ] `GET /api/health` returns `{"ok":true,"database":true,"payments":"test","webhook":true}`
 - [ ] UPI test payment succeeds. The order page shows "confirmed" and stock goes down by one
@@ -73,6 +81,6 @@ Schedule `curl -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/c
 - [ ] The order confirmation email arrives (once email is configured)
 
 ## What isn't built yet
-
-Customer accounts, order history, the admin dashboard (order status updates, inventory, coupons UI), COD with phone OTP, and invoices.
-Until the admin dashboard exists, view orders with `npx prisma studio` (pointed at the production database, read-only use).
+Email verification and password reset (need the email provider), COD with phone OTP, and invoices.
+Delivery pincodes (`/api/admin/service-areas`) and the newsletter list (`/api/admin/newsletter`) have no screen yet; use the API or `npx prisma studio`.
+Note: rate limiting is in memory per server instance. On serverless hosting it slows abuse but doesn't strictly cap it.

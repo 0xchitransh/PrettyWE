@@ -46,7 +46,10 @@ export async function seedDemo(db: PrismaClient, { resetStock = false } = {}) {
       isDemo: true,
       categoryId: categoryIds.get(p.categorySlug)!,
     };
-    const product = await db.product.upsert({ where: { slug: p.slug }, create: { id: p.id, slug: p.slug, ...data }, update: data });
+    // Re-seeding must not wipe real photos attached with `npm run photos:apply`.
+    const existing = await db.product.findUnique({ where: { slug: p.slug }, select: { images: true } });
+    const hasPhotos = Array.isArray(existing?.images) && (existing.images as { kind?: string }[]).some((i) => i.kind === "photo");
+    const product = await db.product.upsert({ where: { slug: p.slug }, create: { id: p.id, slug: p.slug, ...data }, update: hasPhotos ? { ...data, images: undefined } : data });
 
     await db.productCollection.deleteMany({ where: { productId: product.id } });
     await db.productCollection.createMany({

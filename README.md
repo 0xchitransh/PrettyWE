@@ -9,8 +9,8 @@
 | 1. Design system, navigation, homepage, animations | Done |
 | 2. Catalogue, search, filters, product pages, wishlist, bag | Done |
 | 3a. Database, guest checkout, stock reservation, Razorpay, webhooks, coupons, order page, emails | Done (needs your Razorpay keys for a live test) |
-| 3b. Customer accounts, order history, saved addresses, wishlist sync | Not started |
-| 4. Admin dashboard | Not started |
+| 3b. Customer accounts, order history, saved addresses, wishlist sync, returns | Done (API + account page) |
+| 4. Admin backend (orders, refunds, stock, products, coupons, service areas) | Done (API + screens at /admin) |
 | 5. Launch hardening | Partly done |
 
 All products are demo items until you add real ones (`npm run db:remove-demo` deletes them).
@@ -26,8 +26,16 @@ cp .env.example .env     # then fill in; see comments in the file
 npm run db:migrate       # apply migrations
 npm run db:seed          # load the demo catalogue
 npm run dev              # http://localhost:3000
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='12+ character passphrase' npm run admin:create
 ```
 
+## Real product photos
+Products start with illustrated placeholders. To attach your own photos:
+1. Put files in `public/products/<product-slug>/` named `1.jpg`, `2.jpg`, ... (first is the main image). Find slugs with `npm run photos:apply -- --list`.
+2. Run `npm run photos:apply` (add `--dry` to preview, `--mark-real` to also remove the "Demo" label).
+3. Restart the server, or wait up to an hour for cached pages to refresh. Re-seeding keeps attached photos.
+New products created in `/admin` can point at a `/products/...` file or an https URL from an allowed host.
+Use photos you own or are licensed to use. Aim for portrait 4:5, at least 1200 px wide, under 1.5 MB.
 ## Checks
 
 ```bash
@@ -53,6 +61,11 @@ src/server/services/webhooks.ts            idempotent Razorpay webhook handling
 src/server/payments/                       Razorpay client, signature checks, gateway interface
 src/server/services/catalog.ts             cached catalogue reads + live bag pricing
 src/app/api/                               checkout, verify, retry, webhook, cron, pincode, health
+src/app/api/auth, src/app/api/account      sign-up/in/out, addresses, orders, returns, wishlist sync
+src/app/admin                              owner screens: overview, orders, products and stock, coupons
+src/app/api/admin                          owner API (admin role required): stats, orders, products, variants, coupons, service areas
+src/server/auth/                           password hashing (scrypt), database sessions, role guards
+src/server/services/admin.ts               order lifecycle, refunds, stock and catalogue management
 src/app/checkout, src/app/order/[id]       checkout UI and order status page
 src/config/business.ts                     owner decisions (TODO_OWNER = unknown, hidden in the UI)
 tests/unit, tests/integration, tests/e2e

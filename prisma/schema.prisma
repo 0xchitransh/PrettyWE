@@ -73,6 +73,7 @@ model Product {
   category         Category            @relation(fields: [categoryId], references: [id])
   collections      ProductCollection[]
   variants         Variant[]
+  wishlistedBy     WishlistItem[]
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
@@ -150,6 +151,7 @@ model Order {
   /// Human-friendly number source; displayed as PW-1xxxxx.
   seq                  Int                @unique @default(autoincrement())
   userId               String?
+  user                 User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   email                String
   phone                String
   fullName             String
@@ -171,6 +173,8 @@ model Order {
   accessTokenHash      String
   reservationExpiresAt DateTime
   confirmedAt          DateTime?
+  carrier              String?
+  trackingNumber       String?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   items                OrderItem[]
@@ -322,4 +326,90 @@ model ServiceArea {
   codAllowed Boolean @default(false)
   etaMinDays Int
   etaMaxDays Int
+}
+
+// ----------------------------------------------------------------- Accounts
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String
+  phone          String?
+  /// scrypt hash in the form "scrypt$N$r$p$salt$hash". Never returned by the API.
+  passwordHash   String
+  role           UserRole        @default(CUSTOMER)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  passwordResets PasswordReset[]
+  addresses      Address[]
+  wishlist       WishlistItem[]
+  orders         Order[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  /// SHA-256 of the cookie value. The raw token is never stored.
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  phone     String
+  line1     String
+  line2     String   @default("")
+  landmark  String   @default("")
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model WishlistItem {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+model NewsletterSubscriber {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  /// When the person ticked the consent box.
+  consentedAt DateTime @default(now())
+  source      String   @default("footer")
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  /// SHA-256 of the emailed token.
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

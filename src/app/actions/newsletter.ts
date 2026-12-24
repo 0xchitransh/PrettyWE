@@ -1,6 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
+import { db } from "@/server/db";
+import { rateLimit } from "@/server/http";
 
 export interface NewsletterState {
   status: "idle" | "invalid" | "unavailable" | "subscribed";
@@ -18,11 +21,7 @@ const schema = z.object({
   consent: z.literal("yes", { error: "Please tick the box to agree to receive emails." }),
 });
 
-/**
- * Newsletter sign-up. Input is validated now; storing the subscriber (with a
- * consent record and double opt-in email) needs the database and email
- * provider from Phase 3. Until then we say so plainly and store nothing.
- */
+/** Newsletter sign-up. Stores the address with the time consent was given. Re-subscribing is harmless. */
 export async function subscribeToNewsletter(_prev: NewsletterState, formData: FormData): Promise<NewsletterState> {
   const parsed = schema.safeParse({
     email: formData.get("email"),
@@ -36,8 +35,16 @@ export async function subscribeToNewsletter(_prev: NewsletterState, formData: Fo
       fieldErrors: { email: errors.email?.[0], consent: errors.consent?.[0] },
     };
   }
-  return {
-    status: "unavailable",
-    message: "Thank you! Newsletter sign-up isn't live yet, so we haven't saved your email. Please check back soon.",
-  };
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!rateLimit(`newsletter:${ip}`, 5, 60_000).ok) {
+    return { status: "unavailable", message: "Too many attempts. Please wait a minute and try again." };
+  }
+  try {
+    await db.newsletterSubscriber.upsert({ where: { email: parsed.data.email }, create: { email: parsed.data.email }, update: {} });
+  } catch (e) {
+    console.error("[newsletter] could not save subscriber", e instanceof Error ? e.message : e);
+    return { status: "unavailable", message: "Sorry, we couldn't save your email just now. Please try again soon." };
+  }
+  return { status: "subscribed", message: "Thank you! You're on the list." };
 }

@@ -9,7 +9,7 @@ const wishlistSchema = z.array(z.string().min(1).max(120)).max(MAX_ITEMS);
 const EMPTY: string[] = [];
 const store = createLocalStore<string[]>("pw-wishlist-v1", wishlistSchema, EMPTY);
 
-/** Product slugs saved by a guest. Synced to the account in Phase 3. */
+/** Product slugs saved by a guest. Merged into the account when the guest signs in (see account-client). */
 export const useWishlist = store.useValue;
 
 export function toggleWishlist(slug: string): boolean {
@@ -24,4 +24,11 @@ export function toggleWishlist(slug: string): boolean {
 
 export function removeFromWishlist(slug: string) {
   store.set(store.get().filter((s) => s !== slug));
+}
+/** Replaces the saved list (used after merging with the account's list on sign-in). */
+export function setWishlist(slugs: string[]) {
+  store.set(slugs.slice(0, MAX_ITEMS));
+}
+export function getWishlist(): string[] {
+  return store.get();
 }

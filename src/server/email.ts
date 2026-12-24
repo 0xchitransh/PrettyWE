@@ -62,3 +62,13 @@ ${o.discountPaise ? `<tr><td>Discount</td><td align="right">−${formatINR(o.dis
   const text = `Thank you, ${o.fullName}! Your ${site.name} order ${o.number} is confirmed. Total paid: ${formatINR(o.totalPaise)}. View it at ${o.orderUrl}`;
   return send(o.to, `Your ${site.name} order ${o.number} is confirmed`, html, text);
 }
+
+export function sendPasswordReset(to: string, name: string, resetUrl: string): Promise<EmailResult> {
+  const html = `<div style="font-family:Arial,sans-serif;color:#34302F;max-width:560px">
+<h1 style="color:#762D43;font-family:Georgia,serif">Reset your password</h1>
+<p>Hi ${escapeHtml(name)}, we got a request to reset your ${site.name} password.</p>
+<p><a href="${resetUrl}" style="color:#762D43">Choose a new password</a>. This link works once and expires in 1 hour.</p>
+<p>If you didn't ask for this, you can ignore this email. Your password won't change.</p></div>`;
+  const text = `Hi ${name}, reset your ${site.name} password here (valid for 1 hour, one use): ${resetUrl}\nIf you didn't ask for this, ignore this email.`;
+  return send(to, `Reset your ${site.name} password`, html, text);
+}

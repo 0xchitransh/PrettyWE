@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { deleteExpiredSessions } from "@/server/auth/session";
 import { razorpayGateway } from "@/server/payments/gateway";
 import { reconcile, releaseExpiredReservations } from "@/server/services/checkout";
 
@@ -19,5 +20,6 @@ function authorized(request: Request): boolean {
 export async function GET(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const result = razorpayGateway.isConfigured() ? await reconcile() : { checked: 0, confirmed: 0, released: await releaseExpiredReservations() };
-  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  const sessionsRemoved = await deleteExpiredSessions();
+  return NextResponse.json({ ...result, sessionsRemoved }, { headers: { "Cache-Control": "no-store" } });
 }

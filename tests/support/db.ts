@@ -6,7 +6,7 @@ import type { CheckoutData } from "@/lib/checkout-schema";
 /** Wipes orders and coupons, and restores demo catalogue stock. */
 export async function resetDatabase() {
   await db.$executeRawUnsafe(
-    `TRUNCATE "WebhookEvent", "CouponRedemption", "Coupon", "OrderEvent", "StockReservation", "Payment", "OrderItem", "Order", "ServiceArea" RESTART IDENTITY CASCADE`,
+    `TRUNCATE "WebhookEvent", "CouponRedemption", "Coupon", "OrderEvent", "StockReservation", "Payment", "OrderItem", "Order", "ServiceArea", "PasswordReset", "Session", "WishlistItem", "Address", "User", "NewsletterSubscriber" RESTART IDENTITY CASCADE`,
   );
   await db.$executeRawUnsafe(`ALTER SEQUENCE "Order_seq_seq" RESTART WITH 100001`);
   await seedDemo(db, { resetStock: true });
