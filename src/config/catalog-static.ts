@@ -1,4 +1,5 @@
 import type { Category, CatalogImage, Motif, Palette, SizeGuideKey } from "@/lib/catalog-types";
+const photo = (src: string, alt: string): CatalogImage => ({ kind: "photo", src, width: 1000, height: 1250, alt });
 
 /** Static catalogue presentation config (not stored in the database). */
 
@@ -6,10 +7,10 @@ const demo = (motif: Motif, palette: Palette, alt: string): CatalogImage => ({ k
 
 export const groupInfo: Record<Category["group"], { name: string; description: string; image: CatalogImage }> = {
   clothing: { name: "Clothing", description: "Dresses, tops and co-ords for every plan.", image: demo("dress", "blush", "Illustration of a blush midi dress") },
-  accessories: { name: "Accessories", description: "Bags, hair pieces, shoes and finishing touches.", image: demo("bag", "berry", "Illustration of a mini bag") },
-  jewellery: { name: "Jewellery", description: "Everyday sparkle and little statement pieces.", image: demo("earrings", "champagne", "Illustration of pearl earrings") },
+  accessories: { name: "Accessories", description: "Bags, hair pieces, shoes and finishing touches.", image: photo("/brand/cat-premium.jpg", "A satchel with a satin bow, scrunchies and a watch on plum velvet") },
+  jewellery: { name: "Jewellery", description: "Everyday sparkle and little statement pieces.", image: photo("/brand/cat-jewellery.jpg", "A jewellery set and gold watch in a blush gift box") },
   beauty: { name: "Beauty", description: "Small beauty and lifestyle favourites.", image: demo("lipstick", "cherry", "Illustration of a lipstick") },
-  gifts: { name: "Gifts", description: "Curated sets for birthdays and just-because days.", image: demo("gift", "berry", "Illustration of a gift box") },
+  gifts: { name: "Gifts", description: "Curated sets for birthdays and just-because days.", image: photo("/brand/cat-gifts.jpg", "A gift hamper of claw clips, scrunchies and love cards") },
 };
 
 export const sizeGuides: Record<SizeGuideKey, { title: string; unit: string; note: string; columns: string[]; rows: string[][] }> = {

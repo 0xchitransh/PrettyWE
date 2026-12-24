@@ -25,25 +25,24 @@ import {
 import { listApprovedReviews } from "@/server/services/reviews";
 
 async function categoryTiles(): Promise<CategoryTile[]> {
-  const [clothing, jewellery, beauty, bags, hair, footwear] = await Promise.all([
-    getGroup("clothing"),
-    getGroup("jewellery"),
-    getGroup("beauty"),
-    getCategory("bags"),
+  const [hair, gifts, jewellery, watches, charms, bags] = await Promise.all([
     getCategory("hair-accessories"),
-    getCategory("footwear"),
+    getCategory("gift-sets"),
+    getGroup("jewellery"),
+    getCategory("watches"),
+    getCategory("bag-charms"),
+    getCategory("bags"),
   ]);
   const tiles: (CategoryTile | null)[] = [
-    clothing ? { title: clothing.name, description: clothing.description, href: "/shop/clothing", image: clothing.image } : null,
-    bags ? { title: bags.name, description: bags.description, href: categoryHref(bags), image: bags.image } : null,
-    jewellery ? { title: jewellery.name, description: jewellery.description, href: "/shop/jewellery", image: jewellery.image } : null,
     hair ? { title: hair.name, description: hair.description, href: categoryHref(hair), image: hair.image } : null,
-    footwear ? { title: footwear.name, description: footwear.description, href: categoryHref(footwear), image: footwear.image } : null,
-    beauty ? { title: beauty.name, description: beauty.description, href: "/shop/beauty", image: beauty.image } : null,
+    gifts ? { title: gifts.name, description: gifts.description, href: categoryHref(gifts), image: gifts.image } : null,
+    jewellery ? { title: jewellery.name, description: jewellery.description, href: "/shop/jewellery", image: jewellery.image } : null,
+    watches ? { title: watches.name, description: watches.description, href: categoryHref(watches), image: watches.image } : null,
+    charms ? { title: charms.name, description: charms.description, href: categoryHref(charms), image: charms.image } : null,
+    bags ? { title: bags.name, description: bags.description, href: categoryHref(bags), image: bags.image } : null,
   ];
   return tiles.filter((t): t is CategoryTile => t !== null);
 }
-
 export default async function HomePage() {
   const [collections, newArrivals, bestsellers, tiles, reviews] = await Promise.all([
     listCollections(),
@@ -66,7 +65,7 @@ export default async function HomePage() {
       <CampaignBanner />
       <WhyPrettywe />
       <CustomerStories reviews={reviews} />
-      <LooksGallery products={[...bestsellers.slice(0, 3), ...newArrivals.slice(0, 3)]} />
+      <LooksGallery products={[...new Map([...bestsellers.slice(0, 3), ...newArrivals].map((p) => [p.id, p])).values()].slice(0, 6)} />
       <NewsletterSection />
     </>
   );

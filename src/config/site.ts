@@ -26,11 +26,13 @@ export const hero = {
   subheading: "From everyday favourites to little statement pieces, discover everything you love in one place.",
   primaryCta: { label: "Shop now", href: "/shop" },
   secondaryCta: { label: "Explore new arrivals", href: "/new-arrivals" },
-  /**
-   * TODO_OWNER: campaign photography. When set (Cloudinary URL + size), it
-   * replaces the illustrated composition.
-   */
-  photo: null as null | { src: string; width: number; height: number; alt: string },
+  /** Campaign photography. When set, it replaces the illustrated composition. */
+  photo: {
+    src: "/brand/hero.jpg",
+    width: 1200,
+    height: 1440,
+    alt: "A gift box of claw clips, satin bows and scrunchies on champagne silk with ribbons",
+  } as null | { src: string; width: number; height: number; alt: string },
 };
 
 export const budgetEdits = [

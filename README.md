@@ -36,6 +36,9 @@ Products start with illustrated placeholders. To attach your own photos:
 3. Restart the server, or wait up to an hour for cached pages to refresh. Re-seeding keeps attached photos.
 New products created in `/admin` can point at a `/products/...` file or an https URL from an allowed host.
 Use photos you own or are licensed to use. Aim for portrait 4:5, at least 1200 px wide, under 1.5 MB.
+### Importing a whole catalogue with branded photos
+`npm run catalog:import -- --feed <products.json> --images <image folder>` loads a Shopify-style product feed and its photos as real (non-demo) products. Each photo is cropped to 4:5, colour-graded and given a small PRETTYWE wordmark, and `public/brand/` gets the hero, category and collection art. It is safe to re-run: stock is only set when a variant is first created. Add `--dry` to preview and `--force` to re-render photos. Products with a price of 0 or no photos are skipped and listed. Material, care, country of origin, GST and HSN stay "To be confirmed" until you fill them in; `npm run preflight` lists them.
+The demo products stay until you run `npm run db:remove-demo`.
 ## Checks
 
 ```bash

@@ -80,7 +80,8 @@ export function ProductPurchase({
     <div className="space-y-6">
       <Price pricePaise={display.pricePaise} mrpPaise={display.mrpPaise} size="lg" />
 
-      {colours.length > 0 && (
+      {/* "As shown" marks products with a single look, so there is no colour to pick. */}
+      {colours.length > 0 && !(colours.length === 1 && colours[0].name === "As shown") && (
         <fieldset>
           <legend className="mb-2 text-sm">
             <span className="font-bold">Colour:</span> {colour}

@@ -17,7 +17,7 @@ export interface NavItem extends NavLink {
 
 async function groupMega(group: "clothing" | "accessories" | "jewellery", featureSlug: string): Promise<NavItem["mega"]> {
   const [g, feature] = await Promise.all([getGroup(group), getCollection(featureSlug)]);
-  if (!g) return undefined;
+  if (!g || g.categories.length === 0) return undefined;
   return {
     columns: [
       {
@@ -38,18 +38,21 @@ async function groupMega(group: "clothing" | "accessories" | "jewellery", featur
 }
 
 export async function getNavigation(): Promise<NavItem[]> {
-  const [clothing, accessories, jewellery] = await Promise.all([
+  const [clothing, accessories, jewellery, beauty] = await Promise.all([
     groupMega("clothing", "everyday-pretty"),
     groupMega("accessories", "soft-girl"),
     groupMega("jewellery", "little-luxuries"),
+    getGroup("beauty"),
   ]);
-  return [
+  // A group with no products is left out of the menu until it has some.
+  const items: (NavItem | null)[] = [
     { label: "Home", href: "/" },
     { label: "New Arrivals", href: "/new-arrivals" },
-    { label: "Clothing", href: "/shop/clothing", mega: clothing },
-    { label: "Accessories", href: "/shop/accessories", mega: accessories },
-    { label: "Jewellery", href: "/shop/jewellery", mega: jewellery },
-    { label: "Beauty", href: "/shop/beauty" },
+    clothing ? { label: "Clothing", href: "/shop/clothing", mega: clothing } : null,
+    accessories ? { label: "Accessories", href: "/shop/accessories", mega: accessories } : null,
+    jewellery ? { label: "Jewellery", href: "/shop/jewellery", mega: jewellery } : null,
+    beauty && beauty.categories.length > 0 ? { label: "Beauty", href: "/shop/beauty" } : null,
     { label: "Gifts", href: "/shop/gifts" },
   ];
+  return items.filter((i): i is NavItem => i !== null);
 }

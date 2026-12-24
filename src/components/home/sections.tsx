@@ -6,7 +6,6 @@ import { budgetEdits } from "@/config/site";
 import type { CatalogImage as CatalogImageData, ProductSummary, Review } from "@/lib/catalog-types";
 import { Butterflies } from "@/components/motion/butterflies";
 import { CatalogImage } from "@/components/product/catalog-image";
-import { ProductArt } from "@/components/product/product-art";
 import { ProductCard } from "@/components/product/product-card";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { ButtonLink } from "@/components/ui/button";
@@ -233,21 +232,21 @@ export function CampaignBanner() {
               <br />
               <em className="font-medium italic">Pretty Moments.</em>
             </h2>
-            <p className="mt-4 max-w-md text-white/90">Statement earrings, satin and shine for every celebration on your calendar.</p>
+            <p className="mt-4 max-w-md text-white/90">Watches, jewellery sets and little luxuries for every celebration on your calendar.</p>
             <ButtonLink href="/edit/party-ready" variant="light" size="lg" className="mt-8">
               Shop Party Ready
             </ButtonLink>
           </div>
           <div className="relative grid h-72 grid-cols-2 gap-3 p-4 sm:h-96 md:h-full md:min-h-[28rem] md:p-6">
             <div className="relative overflow-hidden rounded-[999px_999px_1.25rem_1.25rem]">
-              <ProductArt motif="dress" palette="cherry" title="Illustration of a party dress" className="absolute inset-0 h-full w-full" />
+              <CatalogImage image={{ kind: "photo", src: "/brand/campaign-1.jpg", width: 800, height: 1100, alt: "A satchel with a satin bow, scrunchies and a watch on plum velvet" }} sizes="(min-width: 768px) 20vw, 40vw" />
             </div>
             <div className="grid gap-3">
               <div className="relative overflow-hidden rounded-card">
-                <ProductArt motif="earrings" palette="champagne" title="Illustration of chandelier earrings" className="absolute inset-0 h-full w-full" />
+                <CatalogImage image={{ kind: "photo", src: "/brand/campaign-2.jpg", width: 800, height: 800, alt: "A jewellery set in a blush gift box with a gold watch" }} sizes="(min-width: 768px) 20vw, 40vw" />
               </div>
               <div className="relative overflow-hidden rounded-card">
-                <ProductArt motif="heels" palette="rose" title="Illustration of party heels" className="absolute inset-0 h-full w-full" />
+                <CatalogImage image={{ kind: "photo", src: "/brand/campaign-3.jpg", width: 800, height: 800, alt: "Flower claw clips in soft colours on a white plate" }} sizes="(min-width: 768px) 20vw, 40vw" />
               </div>
             </div>
           </div>

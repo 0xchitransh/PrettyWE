@@ -153,8 +153,11 @@ function buyable(variant: Variant): boolean {
   return variant.stock > 0;
 }
 
+/** Categories that have at least one product. Empty ones stay out of menus, filters and the sitemap. */
 export async function listCategories(): Promise<Category[]> {
-  return (await getCatalog()).data.categories;
+  const { data } = await getCatalog();
+  const used = new Set(data.products.map((p) => p.categorySlug));
+  return data.categories.filter((c) => used.has(c.slug));
 }
 
 export async function getCategory(slug: string): Promise<Category | undefined> {
