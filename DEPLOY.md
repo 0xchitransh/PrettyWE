@@ -23,6 +23,12 @@ DATABASE_URL="postgresql://..." ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='...'
 Then sign in at `/account` and open `/admin`.
 Turn on your provider's automatic backups, and **test a restore once** before launch.
 
+### Supabase
+- `DATABASE_URL` (the app on Vercel): Dashboard > Connect > **Transaction pooler** (port 6543). Append `?pgbouncer=true` is not needed for the `pg` driver.
+- For migrations, run them from your machine with the **Session pooler or Direct** URL (port 5432): `DATABASE_URL="<that url>" npx prisma migrate deploy`.
+- The last migration turns on Row Level Security for every table, because Supabase publishes the `public` schema through its REST API. Any table you add later needs the same (`npm run preflight` checks).
+- Never put the Supabase `service_role` key in this app; it isn't needed.
+
 ## 2. Environment variables
 
 Set every variable from `.env.example` in your host. The key ones:

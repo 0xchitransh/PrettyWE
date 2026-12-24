@@ -83,6 +83,8 @@ async function main() {
       const cartoons = active.filter((p) => !(p.images as { kind?: string }[]).some((i) => i.kind === "photo"));
       add(cartoons.length === 0 ? "PASS" : "FAIL", "Product photos", cartoons.length === 0 ? "every live product has a photo" : `${cartoons.length} live product(s) have no photo, e.g. ${cartoons.slice(0, 3).map((p) => p.slug).join(", ")}`);
       add(noGst === 0 ? "PASS" : "WARN", "GST / HSN", noGst === 0 ? "set on all live products" : `${noGst} live product(s) have no GST rate or HSN code.`);
+      const open = await db.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity`;
+      add(open.length === 0 ? "PASS" : "FAIL", "Row Level Security", open.length === 0 ? "enabled on every table (Supabase REST API is locked out)" : `Not enabled on: ${open.map((t) => t.tablename).join(", ")}. On Supabase these tables are readable through its public API.`);
       if (admins.length === 0) add("FAIL", "Admin account", "None. Run npm run admin:create.");
       else if (admins.some((a) => looksLocal(a.email))) add("FAIL", "Admin account", `Test admin still exists: ${admins.filter((a) => looksLocal(a.email)).map((a) => a.email).join(", ")}. Create your own and remove it.`);
       else add("PASS", "Admin account", `${admins.length}`);
