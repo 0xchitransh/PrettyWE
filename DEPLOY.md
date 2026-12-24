@@ -16,6 +16,8 @@ DATABASE_URL="postgresql://..." npm run db:seed          # demo products (option
 DATABASE_URL="postgresql://..." npm run db:remove-demo   # later: remove all demo products
 ```
 
+**Shortcut for a new hosted database:** copy `.env.production.example` to `.env.production`, fill it in, and run `npm run db:setup`. It applies the migrations, imports the catalogue (`npm run catalog:import`) and creates the owner login. It needs the direct or session URL (port 5432). The steps below are what it automates.
+
 Create the owner login (the password comes from the environment, 12+ characters):
 ```bash
 DATABASE_URL="postgresql://..." ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='...' npm run admin:create

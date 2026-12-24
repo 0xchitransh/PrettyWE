@@ -12,7 +12,7 @@
  *     Other brands' names found by OCR (see REDACTIONS) are blurred out.
  *   - Brand art: hero, category tiles, collection tiles and the party banner
  *     are written to public/brand/.
- *   - Database: upserts categories, collections and products (isDemo = false).
+ *   - Database: creates any missing categories and collections, and upserts products (isDemo = false).
  *     Stock is set only when a variant is first created, so re-running never
  *     overwrites real inventory. Demo products are left alone.
  *
@@ -55,20 +55,18 @@ interface CategoryDef {
   description: string;
   /** Brand art file (public/brand/<file>); otherwise the category's first product photo is used. */
   art?: string;
-  /** Only set for categories this import creates. Existing ones keep their wording. */
-  create?: boolean;
 }
 const CATEGORIES: CategoryDef[] = [
   { slug: "hair-accessories", group: "accessories", name: "Hair Accessories", description: "Bows, claw clips and satin scrunchies.", art: "cat-hair.jpg" },
   { slug: "watches", group: "accessories", name: "Watches", description: "Delicate dials for every day.", art: "cat-watches.jpg" },
   { slug: "bags", group: "accessories", name: "Bags", description: "Mini bags, shoulder bags and everyday totes.", art: "cat-bags.jpg" },
-  { slug: "bag-charms", group: "accessories", name: "Bag Charms & Plush", description: "Plush charms, keychains and little companions for your bag.", art: "cat-charms.jpg", create: true },
+  { slug: "bag-charms", group: "accessories", name: "Bag Charms & Plush", description: "Plush charms, keychains and little companions for your bag.", art: "cat-charms.jpg" },
   { slug: "necklaces", group: "jewellery", name: "Necklaces", description: "Dainty chains and layering pendants.", art: "cat-jewellery.jpg" },
   { slug: "rings", group: "jewellery", name: "Rings", description: "Stackable bands and statement pieces." },
-  { slug: "jewellery-sets", group: "jewellery", name: "Jewellery Sets", description: "Matching sets in gift-ready boxes.", art: "cat-jewellery.jpg", create: true },
+  { slug: "jewellery-sets", group: "jewellery", name: "Jewellery Sets", description: "Matching sets in gift-ready boxes.", art: "cat-jewellery.jpg" },
   { slug: "gift-sets", group: "gifts", name: "Gift Sets", description: "Ready-to-give boxes of pretty things.", art: "cat-gifts.jpg" },
-  { slug: "love-cards", group: "gifts", name: "Love Cards", description: "Little notes to tuck into any gift.", create: true },
-  { slug: "home-decor", group: "gifts", name: "Lamps & Decor", description: "Cute lamps and shelf pieces for her space.", create: true },
+  { slug: "love-cards", group: "gifts", name: "Love Cards", description: "Little notes to tuck into any gift." },
+  { slug: "home-decor", group: "gifts", name: "Lamps & Decor", description: "Cute lamps and shelf pieces for her space." },
 ];
 
 /** First matching rule wins. Matched against the product handle and title. */
@@ -91,16 +89,19 @@ const CATEGORY_RULES: [RegExp, string][] = [
 /* ----------------------------------------------------------- collections */
 interface CollectionDef {
   slug: string;
+  /** Used only when the collection does not exist yet. */
+  name: string;
+  tagline: string;
   art: string;
   categories: string[];
 }
 const COLLECTIONS: CollectionDef[] = [
-  { slug: "everyday-pretty", art: "col-everyday-pretty.jpg", categories: ["hair-accessories"] },
-  { slug: "soft-girl", art: "col-soft-girl.jpg", categories: ["hair-accessories", "bag-charms", "love-cards"] },
-  { slug: "date-night", art: "col-date-night.jpg", categories: ["jewellery-sets", "gift-sets", "necklaces"] },
-  { slug: "college-essentials", art: "col-college-essentials.jpg", categories: ["bag-charms", "home-decor", "love-cards", "bags"] },
-  { slug: "party-ready", art: "col-party-ready.jpg", categories: ["watches", "jewellery-sets", "bags"] },
-  { slug: "little-luxuries", art: "col-little-luxuries.jpg", categories: ["watches", "jewellery-sets", "rings", "necklaces"] },
+  { slug: "everyday-pretty", name: "Everyday Pretty", tagline: "Easy pieces you will reach for daily.", art: "col-everyday-pretty.jpg", categories: ["hair-accessories"] },
+  { slug: "soft-girl", name: "Soft Girl Collection", tagline: "Bows, blush tones and gentle textures.", art: "col-soft-girl.jpg", categories: ["hair-accessories", "bag-charms", "love-cards"] },
+  { slug: "date-night", name: "Date Night Looks", tagline: "A little shine for evenings out.", art: "col-date-night.jpg", categories: ["jewellery-sets", "gift-sets", "necklaces"] },
+  { slug: "college-essentials", name: "College Essentials", tagline: "Totes, tees and all-day comfort.", art: "col-college-essentials.jpg", categories: ["bag-charms", "home-decor", "love-cards", "bags"] },
+  { slug: "party-ready", name: "Party Ready", tagline: "Statement earrings and heels that dance.", art: "col-party-ready.jpg", categories: ["watches", "jewellery-sets", "bags"] },
+  { slug: "little-luxuries", name: "Little Luxuries", tagline: "Small treats that feel special.", art: "col-little-luxuries.jpg", categories: ["watches", "jewellery-sets", "rings", "necklaces"] },
 ];
 
 /* ------------------------------------------------------------- brand art */
@@ -462,22 +463,28 @@ async function main() {
       const image = photo ? { ...photo, alt: `${c.name}` } : undefined;
       const id = existing.get(c.slug);
       if (id) {
+        // Existing categories keep their wording; only the picture changes.
         if (image) await db.category.update({ where: { id }, data: { image } });
         categoryIds.set(c.slug, id);
-      } else if (c.create && image) {
+      } else if (image) {
         const row = await db.category.create({ data: { slug: c.slug, group: c.group, name: c.name, description: c.description, image, sortOrder: ++order } });
         categoryIds.set(c.slug, row.id);
       } else {
-        throw new Error(`Category "${c.slug}" is missing and has no image to create it with.`);
+        throw new Error(`Category "${c.slug}" has no brand art and no products to take a photo from.`);
       }
     }
 
     const collectionIds = new Map((await db.collection.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]));
-    for (const col of COLLECTIONS) {
-      const id = collectionIds.get(col.slug);
-      if (!id) continue;
-      const name = (await db.collection.findUnique({ where: { id }, select: { name: true } }))!.name;
-      await db.collection.update({ where: { id }, data: { image: { ...(await art(col.art)), alt: name } } });
+    for (const [i, col] of COLLECTIONS.entries()) {
+      const found = await db.collection.findUnique({ where: { slug: col.slug }, select: { id: true, name: true } });
+      if (found) {
+        // Existing collections keep their wording; only the picture changes.
+        await db.collection.update({ where: { id: found.id }, data: { image: { ...(await art(col.art)), alt: found.name } } });
+        collectionIds.set(col.slug, found.id);
+      } else {
+        const row = await db.collection.create({ data: { slug: col.slug, name: col.name, tagline: col.tagline, image: { ...(await art(col.art)), alt: col.name }, sortOrder: i } });
+        collectionIds.set(col.slug, row.id);
+      }
     }
 
     let created = 0;

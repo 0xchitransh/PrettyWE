@@ -16,6 +16,7 @@
     "db:remove-demo": "tsx prisma/seed/remove-demo.ts",
     "admin:create": "tsx prisma/seed/create-admin.ts",
     "photos:apply": "tsx prisma/seed/apply-photos.ts",
+    "db:setup": "sh scripts/setup-hosted-db.sh",
     "catalog:import": "tsx prisma/seed/import-catalog.ts",
     "preflight": "tsx scripts/preflight.ts",
     "test": "vitest run",
