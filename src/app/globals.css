@@ -256,6 +256,8 @@
 /* Logo entrance */
 html[data-motion="full"] .logo-letter {
   display: inline-block;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: pw-letter var(--duration-slow) var(--ease-soft) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }

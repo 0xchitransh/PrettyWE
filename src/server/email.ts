@@ -46,11 +46,16 @@ export interface OrderEmail {
   totalPaise: number;
 }
 
+/** Brand header for emails. PNG, because Gmail and Outlook block SVG. */
+const logoHeader = () =>
+  `<p style="margin:0 0 20px"><a href="${site.url}"><img src="${site.url}/brand/logo/logo-email.png" alt="${site.name}" width="240" style="display:block;border:0;height:auto;max-width:240px"></a></p>`;
+
 export function sendOrderConfirmation(o: OrderEmail): Promise<EmailResult> {
   const rows = o.items
     .map((i) => `<tr><td>${escapeHtml(i.productName)}<br><small>${escapeHtml(i.variantLabel)} × ${i.quantity}</small></td><td align="right">${formatINR(i.lineTotalPaise)}</td></tr>`)
     .join("");
   const html = `<div style="font-family:Arial,sans-serif;color:#34302F;max-width:560px">
+${logoHeader()}
 <h1 style="color:#762D43;font-family:Georgia,serif">Thank you, ${escapeHtml(o.fullName)}!</h1>
 <p>Your ${site.name} order <strong>${o.number}</strong> is confirmed.</p>
 <table width="100%" cellpadding="6" style="border-collapse:collapse">${rows}
@@ -65,6 +70,7 @@ ${o.discountPaise ? `<tr><td>Discount</td><td align="right">−${formatINR(o.dis
 
 export function sendPasswordReset(to: string, name: string, resetUrl: string): Promise<EmailResult> {
   const html = `<div style="font-family:Arial,sans-serif;color:#34302F;max-width:560px">
+${logoHeader()}
 <h1 style="color:#762D43;font-family:Georgia,serif">Reset your password</h1>
 <p>Hi ${escapeHtml(name)}, we got a request to reset your ${site.name} password.</p>
 <p><a href="${resetUrl}" style="color:#762D43">Choose a new password</a>. This link works once and expires in 1 hour.</p>

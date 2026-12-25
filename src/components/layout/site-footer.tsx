@@ -4,20 +4,10 @@ import { site } from "@/config/site";
 import { MotionToggle } from "@/components/motion/motion-toggle";
 import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { SparkleRule } from "@/components/ui/primitives";
+import { listGroups } from "@/server/services/catalog";
 import { Logo } from "./logo";
 
-const columns = [
-  {
-    title: "Shop",
-    links: [
-      { label: "New Arrivals", href: "/new-arrivals" },
-      { label: "Clothing", href: "/shop/clothing" },
-      { label: "Accessories", href: "/shop/accessories" },
-      { label: "Jewellery", href: "/shop/jewellery" },
-      { label: "Beauty", href: "/shop/beauty" },
-      { label: "Gifts", href: "/shop/gifts" },
-    ],
-  },
+const otherColumns = [
   {
     title: "PRETTYWE",
     links: [
@@ -56,13 +46,22 @@ function PinterestIcon() {
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const { instagram, pinterest } = business.social;
+  // Only list shop sections that have products, so the footer never links to an empty page.
+  const groups = (await listGroups()).filter((g) => g.categories.length > 0);
+  const columns = [
+    {
+      title: "Shop",
+      links: [{ label: "New Arrivals", href: "/new-arrivals" }, ...groups.map((g) => ({ label: g.name, href: `/shop/${g.slug}` }))],
+    },
+    ...otherColumns,
+  ];
   return (
     <footer className="mt-20 border-t border-line bg-pearl pb-24 md:pb-0">
       <div className="container-pw grid gap-12 py-14 lg:grid-cols-[1.2fr_2fr]">
         <div className="space-y-5">
-          <Logo />
+          <Logo variant="stacked" className="-ml-1" />
           <p className="max-w-sm text-muted">{site.tagline} Curated fashion and lifestyle pieces for girls and women in India.</p>
           <div className="max-w-md">
             <p className="mb-3 font-serif text-xl text-berry">Get a little pretty in your inbox</p>

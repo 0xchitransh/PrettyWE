@@ -4,6 +4,7 @@ import { ViewTransition } from "react";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Logo } from "@/components/layout/logo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-IN" data-motion="reduced" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/brand/logo/logo-512.png` }} />
       </head>
       <body className="min-h-dvh bg-ivory antialiased">
         <a href="#main" className="skip-link">
