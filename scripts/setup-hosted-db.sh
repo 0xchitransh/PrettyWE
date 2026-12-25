@@ -16,6 +16,15 @@ set -a
 . "$ENV_FILE"
 set +a
 
+# POSTGRES_URL_NON_POOLING (from the Vercel/Supabase integration) works as DATABASE_URL here.
+if [ -z "${DATABASE_URL:-}" ] && [ -n "${POSTGRES_URL_NON_POOLING:-}" ]; then DATABASE_URL="$POSTGRES_URL_NON_POOLING"; fi
+export DATABASE_URL="${DATABASE_URL:-}"
+# Drop the integration's "supa=" marker, which Prisma does not understand.
+if [ -n "$DATABASE_URL" ]; then
+  DATABASE_URL=$(node -e 'try{const u=new URL(process.env.DATABASE_URL);u.searchParams.delete("supa");process.stdout.write(u.toString())}catch{process.stdout.write(process.env.DATABASE_URL)}')
+  export DATABASE_URL
+fi
+
 for v in DATABASE_URL ADMIN_EMAIL ADMIN_PASSWORD; do
   eval "val=\${$v:-}"
   [ -n "$val" ] || { echo "$v is empty in $ENV_FILE."; exit 1; }
