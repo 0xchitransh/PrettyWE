@@ -5,22 +5,48 @@ import { LOGO } from "./logo-data";
 
 type Variant = "horizontal" | "stacked" | "wordmark" | "mark";
 
-/** Class names for the artwork's colours: berry and gold on light, ivory and gold on dark. */
+/** Class names for the artwork's colours: berry and blush on light, ivory and blush on dark. */
 function tones(onDark: boolean) {
   return onDark
-    ? { stroke: "stroke-gold-soft", text: "fill-ivory", muted: "fill-gold-soft" }
-    : { stroke: "stroke-berry", text: "fill-berry", muted: "fill-muted" };
+    ? { text: "fill-ivory", muted: "fill-gold-soft" }
+    : { text: "fill-berry", muted: "fill-muted" };
 }
 
+const WING_CLASSES = {
+  light: {
+    wingTop: "fill-berry",
+    wingLow: "fill-blush stroke-berry",
+    vein: "fill-none stroke-gold",
+    body: "fill-berry-deep",
+    antenna: "fill-none stroke-berry-deep",
+    dot: "fill-gold",
+  },
+  dark: {
+    wingTop: "fill-ivory",
+    wingLow: "fill-blush stroke-ivory",
+    vein: "fill-none stroke-gold",
+    body: "fill-gold-soft",
+    antenna: "fill-none stroke-gold-soft",
+    dot: "fill-gold",
+  },
+} as const;
+
+/** The butterfly: each shape is drawn once and mirrored for the left half. */
 function Mark({ onDark }: { onDark: boolean }) {
-  const t = tones(onDark);
+  const classes = WING_CLASSES[onDark ? "dark" : "light"];
+  const strokeWidth = { wingLow: 1.6, vein: 1.6, antenna: 1.8 } as Record<string, number>;
   return (
-    <>
-      <path d={LOGO.mark.outer} fill="none" strokeWidth={2.6} strokeLinejoin="round" className={t.stroke} />
-      <path d={LOGO.mark.inner} fill="none" strokeWidth={1} strokeLinecap="round" className="stroke-gold" />
-      <path d={LOGO.mark.mono} className={t.text} />
-      <path d={LOGO.mark.sparkles} className="fill-gold" />
-    </>
+    <g transform={`translate(${LOGO.mark.cx} ${LOGO.mark.cy})`}>
+      {LOGO.mark.shapes.map((sh) => {
+        const props = { d: sh.d, className: classes[sh.role], strokeWidth: strokeWidth[sh.role], strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+        return (
+          <g key={sh.role}>
+            <path {...props} />
+            {sh.mirror && <path {...props} transform="scale(-1 1)" />}
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
@@ -46,10 +72,8 @@ export function LogoArt({ variant = "horizontal", onDark = false, animate = fals
   const t = tones(onDark);
   if (variant === "mark") {
     return (
-      <svg aria-hidden viewBox={`0 0 ${LOGO.mark.w + 4} ${LOGO.mark.h + 2}`} className={className}>
-        <g transform="translate(0 1)">
-          <Mark onDark={onDark} />
-        </g>
+      <svg aria-hidden viewBox={`0 0 ${LOGO.mark.w} ${LOGO.mark.h}`} className={className}>
+        <Mark onDark={onDark} />
       </svg>
     );
   }
@@ -80,7 +104,7 @@ export function LogoArt({ variant = "horizontal", onDark = false, animate = fals
   const h = LOGO.horizontal;
   return (
     <svg aria-hidden viewBox={`0 0 ${h.w} ${h.h}`} className={className}>
-      <g transform={`translate(0 3) scale(${h.markScale})`}>
+      <g transform={`translate(0 ${(h.h - LOGO.mark.h * h.markScale) / 2}) scale(${h.markScale})`}>
         <Mark onDark={onDark} />
       </g>
       <g transform={`translate(${h.markW + h.gap} ${h.wmY})`}>
@@ -91,14 +115,18 @@ export function LogoArt({ variant = "horizontal", onDark = false, animate = fals
 }
 
 export function Logo({ className, animate = false, variant = "horizontal", onDark = false, artClassName }: { className?: string; animate?: boolean; variant?: Variant; onDark?: boolean; artClassName?: string }) {
+  // The full lockup is too wide for a phone header, so phones get the wordmark alone.
+  const responsive = variant === "horizontal" && artClassName === undefined;
   return (
     <Link href="/" aria-label="PRETTYWE home" className={clsx("group inline-flex items-center", className)}>
-      <LogoArt
-        variant={variant}
-        onDark={onDark}
-        animate={animate}
-        className={clsx(artClassName ?? (variant === "stacked" ? "h-28 w-auto md:h-32" : "h-9 w-auto md:h-10"))}
-      />
+      {responsive ? (
+        <>
+          <LogoArt variant="wordmark" onDark={onDark} animate={animate} className="h-auto w-[10.5rem] sm:hidden" />
+          <LogoArt variant="horizontal" onDark={onDark} animate={animate} className="hidden h-8 w-auto sm:block md:h-9" />
+        </>
+      ) : (
+        <LogoArt variant={variant} onDark={onDark} animate={animate} className={clsx(artClassName ?? (variant === "stacked" ? "h-28 w-auto md:h-32" : "h-8 w-auto md:h-9"))} />
+      )}
     </Link>
   );
 }
