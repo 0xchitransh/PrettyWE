@@ -122,7 +122,7 @@ export function Logo({ className, animate = false, variant = "horizontal", onDar
       {responsive ? (
         <>
           <LogoArt variant="wordmark" onDark={onDark} animate={animate} className="h-auto w-[10.5rem] sm:hidden" />
-          <LogoArt variant="horizontal" onDark={onDark} animate={animate} className="hidden h-8 w-auto sm:block md:h-9" />
+          <LogoArt variant="horizontal" onDark={onDark} animate={animate} className="hidden h-8 w-auto sm:block md:h-9 xl:h-6 2xl:h-9" />
         </>
       ) : (
         <LogoArt variant={variant} onDark={onDark} animate={animate} className={clsx(artClassName ?? (variant === "stacked" ? "h-28 w-auto md:h-32" : "h-8 w-auto md:h-9"))} />
